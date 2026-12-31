@@ -143,6 +143,11 @@ class Project:
         tag=self.data['batch']
         owners=self.db.owners(tag)
         dest=Path(parent)/('dataset_'+tag+'_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+        # UUID filenames can exceed MAX_PATH in deep Windows project folders.
+        if os.name=='nt' and len(str(dest.absolute()))+64>=260:
+            full=str(dest.resolve())
+            if not full.startswith('\\\\?\\'):
+                dest=Path('\\\\?\\UNC\\'+full[2:] if full.startswith('\\\\') else '\\\\?\\'+full)
         tmp=dest.with_suffix('.partial')
         tmp.mkdir()
         self.verified.clear()
