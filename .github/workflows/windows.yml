@@ -25,3 +25,12 @@ jobs:
           Expand-Archive dist/PrintDesk-2.0-Windows-x64.zip -DestinationPath dist/check
           Set-Location dist/check/PrintDesk
           .\runtime\python.exe -I -B -c "import sys;sys.path.insert(0,'.');import app,sqlite3;root=app.tk.Tk();root.withdraw();app.App(root);root.destroy()"
+      - name: Retain tested portable ZIP for release verification
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrintDesk-Windows-x64
+          path: dist/PrintDesk-2.0-Windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
