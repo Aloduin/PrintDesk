@@ -1,0 +1,27 @@
+name: Windows checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Run synthetic integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Build and verify portable package
+        run: |
+          python tools/build_windows.py
+          Expand-Archive dist/PrintDesk-2.0-Windows-x64.zip -DestinationPath dist/check
+          Set-Location dist/check/PrintDesk
+          .\runtime\python.exe -I -B -c "import sys;sys.path.insert(0,'.');import app,sqlite3;root=app.tk.Tk();root.withdraw();app.App(root);root.destroy()"
