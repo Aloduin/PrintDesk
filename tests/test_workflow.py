@@ -112,8 +112,9 @@ class Workflow(unittest.TestCase):
         page.update(status="done", boxes=boxes)
         pr.save()
         cli = Path(__file__).resolve().parents[1] / "export.py"
-        subprocess.run([sys.executable, "-I", str(cli), str(pr.path), str(self.folder)],
+        result = subprocess.run([sys.executable, "-I", str(cli), str(pr.path), str(self.folder)],
                        check=True, stdout=subprocess.PIPE)
+        self.assertIn("导出中", result.stdout.decode("utf8"))
         self.assertEqual(len(list(self.folder.glob("dataset_*/images/*.png"))), 14)
         self.pdf.write_bytes(b"changed")
         with self.assertRaises(ValueError):
